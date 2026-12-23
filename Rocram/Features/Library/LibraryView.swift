@@ -156,7 +156,7 @@ struct LibraryView: View {
                     .font(.caption)
                     .foregroundStyle(RocramTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                ForEach(model.installationManager.history.prefix(40)) { entry in
+                ForEach(Array(model.installationManager.history.prefix(40).enumerated()), id: \.offset) { _, entry in
                     if let type = binaryType(for: entry) {
                         NavigationLink {
                             DeploymentDetailView(binaryType: type, entry: entry)
@@ -322,7 +322,7 @@ private struct BrowseVersionCard: View {
                             .foregroundStyle(RocramTheme.textTertiary)
                     }
                     Spacer()
-                    if let installed {
+                    if installed != nil {
                         StatusPill(text: "Installed", tone: .ok)
                     } else if type.platform == .windows {
                         StatusPill(text: "Unverified", tone: .warning)

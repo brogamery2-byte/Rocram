@@ -154,7 +154,7 @@ final class MemoryPlusManager: ObservableObject {
         level = newLevel
         guard isEnabled else { return }
         guard newLevel != .normal else { return }
-        performTrim(for: newLevel, reason: "memory level \(newLevel.rawValue)")
+        performTrim(for: newLevel, reason: "memory level \(newLevel.rawValue)", snapshot: snapshot)
     }
 
     /// Manual trim from the Memory+ screen.
@@ -163,7 +163,7 @@ final class MemoryPlusManager: ObservableObject {
         performTrim(for: current, reason: "manual trim")
     }
 
-    private func performTrim(for targetLevel: MemoryLevel, reason: String) {
+    private func performTrim(for targetLevel: MemoryLevel, reason: String, snapshot: MemorySnapshot? = nil) {
         let fraction = MemoryPolicy.trimFraction(for: targetLevel)
         let results = coordinator.trim(toFraction: fraction)
         let freed = results.reduce(0) { $0 + $1.bytesFreed }
@@ -180,10 +180,12 @@ final class MemoryPlusManager: ObservableObject {
         var metadata: [String: String] = [
             "level": targetLevel.rawValue,
             "keepFraction": String(format: "%.2f", fraction),
-            "freedBytes": String(freed),
-            "footprintMB": String(format: "%.1f", Double(snapshot.footprintBytes) / 1_048_576.0),
-            "availableMB": String(format: "%.1f", Double(snapshot.availableBytes) / 1_048_576.0)
+            "freedBytes": String(freed)
         ]
+        if let snapshot {
+            metadata["footprintMB"] = String(format: "%.1f", Double(snapshot.footprintBytes) / 1_048_576.0)
+            metadata["availableMB"] = String(format: "%.1f", Double(snapshot.availableBytes) / 1_048_576.0)
+        }
         for result in results where result.bytesBefore > 0 {
             metadata[result.cacheName] = "\(result.bytesBefore)->\(result.bytesAfter) bytes"
         }
