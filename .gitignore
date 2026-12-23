@@ -1,0 +1,21 @@
+# XcodeGen output
+Rocram.xcodeproj/
+
+# Fetched third-party binaries (scripts/fetch-stikjit.sh)
+vendor/
+
+# Build output from CI or local builds
+build/
+
+# Swift Package build output
+.build/
+RocramCore/.build/
+RocramCore/.swiftpm/
+*.xcresult
+
+# Xcode user state
+xcuserdata/
+DerivedData/
+
+# macOS
+.DS_Store

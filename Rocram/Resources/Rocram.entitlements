@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  get-task-allow is added by the signer (Xcode development signing, SideStore,
+	  AltStore, Sideloadly). JIT needs it; the JIT screen checks and reports it.
+
+	  com.apple.developer.kernel.increased-memory-limit is NOT added here on
+	  purpose: signing fails when the provisioning profile does not grant it.
+	  Add it only if your profile supports it. Memory+ works without it.
+	-->
+</dict>
+</plist>
