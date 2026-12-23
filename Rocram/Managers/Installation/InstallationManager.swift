@@ -351,8 +351,8 @@ final class InstallationManager: ObservableObject {
             "version": version ?? "unknown"
         ])
 
-        let task = Task { [weak self] in
-            await self?.runInstall(
+        let task = Task<Void, Never> { [weak self] in
+            _ = await self?.runInstall(
                 operationID: operationID,
                 installationID: installationID,
                 folderName: folderName,
@@ -490,7 +490,7 @@ final class InstallationManager: ObservableObject {
                 "deployment": deployment,
                 "files": String(extractedFiles.count),
                 "bytesOnDisk": String(bytesOnDisk),
-                "format": inspection?.detectedFormat ?? "unknown"
+                "format": inspection.detectedFormat
             ])
             refreshStorage()
         } catch is CancellationError {
