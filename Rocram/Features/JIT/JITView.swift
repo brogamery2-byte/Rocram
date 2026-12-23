@@ -1,5 +1,6 @@
 import RocramCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// JIT management. Every status shown here comes from JITManager's real checks.
 struct JITView: View {

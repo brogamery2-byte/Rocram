@@ -39,7 +39,7 @@ private enum StikJIT {
 
     static func resetCachedDDI(at paths: HelperDDIPaths) throws {}
 
-    enum DeviceSecurityState {
+    struct DeviceSecurityState {
         let isTXMPresent: Bool?
     }
 
