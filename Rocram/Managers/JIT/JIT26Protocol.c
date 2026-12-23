@@ -23,6 +23,10 @@ void rocram_jit26_detach(void) {
     );
 }
 
+void rocram_clear_icache(void *start, size_t length) {
+    __builtin___clear_cache((char *)start, (char *)start + length);
+}
+
 #else
 
 // The simulator and other architectures never have the TXM protocol.
@@ -33,6 +37,11 @@ void *rocram_jit26_prepare_region(void *address, size_t length) {
 }
 
 void rocram_jit26_detach(void) {
+}
+
+void rocram_clear_icache(void *start, size_t length) {
+    (void)start;
+    (void)length;
 }
 
 #endif

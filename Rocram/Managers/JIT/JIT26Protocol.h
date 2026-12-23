@@ -19,4 +19,7 @@ void *rocram_jit26_prepare_region(void *address, size_t length);
 /// Tell the debug script to detach. Call after all regions are prepared.
 void rocram_jit26_detach(void);
 
+/// Flush the instruction cache for a range of newly written code.
+void rocram_clear_icache(void *start, size_t length);
+
 #endif

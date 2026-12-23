@@ -268,7 +268,7 @@ final class JITManager: ObservableObject {
             _ = memcpy(entry, raw.baseAddress, 8)
         }
         Self.writeProtect?(1)
-        sys_icache_invalidate(entry, 8)
+        rocram_clear_icache(entry, 8)
 
         // Prepare the region through the attached script. The script sets x0 to
         // the prepared address and returns past the breakpoint.
