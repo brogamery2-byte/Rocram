@@ -14,7 +14,7 @@ concurrency:
 jobs:
   core-tests:
     name: RocramCore tests
-    runs-on: macos-26
+    runs-on: macos-15-intel
     steps:
       - name: Check out
         uses: actions/checkout@v5
@@ -24,7 +24,7 @@ jobs:
 
   ios-build:
     name: iOS app build (unsigned)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - name: Check out
         uses: actions/checkout@v5
