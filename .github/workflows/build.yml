@@ -14,7 +14,8 @@ concurrency:
 jobs:
   core-tests:
     name: RocramCore tests
-    runs-on: macos-15-intel
+    # macos-15-intel jobs often stay queued; macos-26-intel starts reliably.
+    runs-on: macos-26-intel
     steps:
       - name: Check out
         uses: actions/checkout@v5
