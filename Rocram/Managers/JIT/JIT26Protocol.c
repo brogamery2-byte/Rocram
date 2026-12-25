@@ -1,5 +1,9 @@
 #include "JIT26Protocol.h"
 
+#if defined(__APPLE__)
+#include <libkern/OSCacheControl.h>
+#endif
+
 #if defined(__arm64__)
 
 // The universal script recognizes x16 = 1 as "prepare region" (arguments in
@@ -23,9 +27,17 @@ void rocram_jit26_detach(void) {
     );
 }
 
+#if defined(__APPLE__)
+void rocram_clear_icache(void *start, size_t length) {
+    sys_icache_invalidate(start, length);
+}
+#else
+
 void rocram_clear_icache(void *start, size_t length) {
     __builtin___clear_cache((char *)start, (char *)start + length);
 }
+
+#endif
 
 #else
 
