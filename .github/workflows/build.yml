@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    name: RocramCore tests
+    # macos-15-intel jobs often stay queued; macos-26-intel starts reliably.
+    runs-on: macos-26-intel
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Run RocramCore tests
+        run: swift test --package-path RocramCore
+
+  ios-build:
+    name: iOS app build (unsigned)
+    runs-on: macos-26-intel
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Fetch StikJIT framework
+        run: ./scripts/fetch-stikjit.sh
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app and helper for iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project Rocram.xcodeproj -scheme Rocram \
+            -destination 'generic/platform=iOS' \
+            -configuration Debug \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -quiet \
+            build

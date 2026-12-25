@@ -1,0 +1,136 @@
+name: Rocram
+options:
+  bundleIdPrefix: app.rocram
+  deploymentTarget:
+    iOS: "17.4"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.4"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  RocramCore:
+    path: RocramCore
+
+targets:
+  Rocram:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.4"
+    sources:
+      - path: Rocram
+        excludes:
+          - "Resources/Info.plist"
+          - "Resources/Rocram.entitlements"
+      - path: Shared/RocramJITMessages.swift
+    dependencies:
+      - package: RocramCore
+        product: RocramCore
+      - target: RocramJITHelper
+        embed: true
+        codeSign: true
+      - sdk: Security.framework
+      - sdk: Metal.framework
+      - sdk: QuartzCore.framework
+      - sdk: GameController.framework
+      - sdk: CryptoKit.framework
+    info:
+      path: Rocram/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Rocram
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationQueriesSchemes:
+          - stikdebug
+          - localdevvpn
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSLocalNetworkUsageDescription: Rocram finds this iPhone's Remote Pairing service to enable JIT with StikDebug or StikJIT.
+        NSBonjourServices:
+          - _remotepairing._tcp
+    entitlements:
+      path: Rocram/Resources/Rocram.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.rocram.Rocram
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_OBJC_BRIDGING_HEADER: Rocram/Managers/JIT/Rocram-Bridging-Header.h
+
+  # Built-in StikJIT helper. A separate process is required because a process
+  # cannot attach a debugger to itself without deadlocking. The app starts this
+  # extension with a private NSExtension call (Rocram/Managers/JIT/JITBuiltInHost.swift).
+  RocramJITHelper:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.4"
+    sources:
+      - path: RocramJITHelper
+        excludes:
+          - "Info.plist"
+      - path: Shared/RocramJITMessages.swift
+    dependencies:
+      - framework: vendor/StikJIT.xcframework
+        embed: true
+        codeSign: true
+    info:
+      path: RocramJITHelper/Info.plist
+      properties:
+        CFBundleDisplayName: Rocram JIT Helper
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: $(DEVELOPMENT_LANGUAGE)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundlePackageType: XPC!
+        CFBundleInfoDictionaryVersion: "6.0"
+        NSExtension:
+          NSExtensionAttributes:
+            NSExtensionActivationRule: FALSEPREDICATE
+          NSExtensionPointIdentifier: com.apple.ar.viewer
+          NSExtensionPrincipalClass: RocramJITHelperHandler
+          NSExtensionContextClass: NSExtensionContext
+          NSExtensionContextHostClass: NSExtensionContext
+        XPCService:
+          ServiceType: Application
+          _MultipleInstances: true
+          _ProcessType: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.rocram.Rocram.JITHelper
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+
+schemes:
+  Rocram:
+    build:
+      targets:
+        Rocram: all
+        RocramJITHelper: all
+    run:
+      config: Debug
+    archive:
+      config: Release
